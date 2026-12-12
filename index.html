@@ -207,26 +207,36 @@
                     </button>
                 </div>
 
-                <!-- Botones principales: Guardar ticket y Reset -->
-                <div id="cart-action-buttons" class="grid grid-cols-2 gap-2.5 pt-1">
+                <!-- Botones principales: Guardar ticket, WhatsApp y Reset -->
+                <div id="cart-action-buttons" class="grid grid-cols-3 gap-2 pt-1">
                     <button 
                         type="button"
                         id="save-ticket-btn"
                         onclick="saveCurrentTicket()" 
-                        class="native-tap min-h-[48px] px-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm"
+                        class="native-tap min-h-[48px] px-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm"
                     >
-                        <i data-lucide="save" class="w-4 h-4 stroke-[2.5]"></i>
-                        <span>Guardar ticket</span>
+                        <i data-lucide="save" class="w-4 h-4 stroke-[2.5] shrink-0"></i>
+                        <span class="truncate">Guardar</span>
+                    </button>
+
+                    <button 
+                        type="button"
+                        id="whatsapp-cart-btn"
+                        onclick="shareCartWhatsApp()" 
+                        class="native-tap min-h-[48px] px-2.5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5d] text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm"
+                    >
+                        <i data-lucide="share-2" class="w-4 h-4 stroke-[2.5] shrink-0"></i>
+                        <span class="truncate">WhatsApp</span>
                     </button>
 
                     <button 
                         type="button"
                         id="reset-shopping-btn"
                         onclick="confirmResetShopping()" 
-                        class="native-tap min-h-[48px] px-3.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-extrabold flex items-center justify-center gap-2"
+                        class="native-tap min-h-[48px] px-2.5 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-extrabold flex items-center justify-center gap-1.5"
                     >
-                        <i data-lucide="rotate-ccw" class="w-4 h-4 stroke-[2.5]"></i>
-                        <span>Reset</span>
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 stroke-[2.5] shrink-0"></i>
+                        <span class="truncate">Reset</span>
                     </button>
                 </div>
 
@@ -1527,6 +1537,13 @@
             saveTicketBtn.classList.toggle('opacity-40', cartItems.length === 0);
             saveTicketBtn.classList.toggle('cursor-not-allowed', cartItems.length === 0);
 
+            const whatsappBtn = document.getElementById('whatsapp-cart-btn');
+            if (whatsappBtn) {
+                whatsappBtn.disabled = cartItems.length === 0;
+                whatsappBtn.classList.toggle('opacity-40', cartItems.length === 0);
+                whatsappBtn.classList.toggle('cursor-not-allowed', cartItems.length === 0);
+            }
+
             // Contadores de tickets
             const tCount = state.tickets.length;
             document.getElementById('tickets-count-label').textContent = tCount;
@@ -1584,6 +1601,9 @@
 
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span class="text-base font-extrabold text-emerald-700 tabular-nums mr-1">${formatEuro(ticket.total)}</span>
+                            <button type="button" onclick="shareTicketWhatsApp('${ticket.id}')" title="Enviar ticket por WhatsApp" aria-label="Enviar ticket por WhatsApp" class="native-tap w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 flex items-center justify-center">
+                                <i data-lucide="share-2" class="w-4 h-4"></i>
+                            </button>
                             <button type="button" onclick="downloadSingleTicket('${ticket.id}')" title="Descargar ticket" aria-label="Descargar ticket" class="native-tap w-9 h-9 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 flex items-center justify-center">
                                 <i data-lucide="download" class="w-4 h-4"></i>
                             </button>
@@ -1636,6 +1656,92 @@
             a.click();
             URL.revokeObjectURL(url);
             showToast('Ticket descargado (.txt)', 'check');
+        }
+
+        function buildCartWhatsAppMessage(cartItems) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            });
+            const timeStr = now.toLocaleTimeString('es-ES', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const totalUnits = cartItems.reduce((sum, p) => sum + (p.quantity || 1), 0);
+            const estimatedTotal = cartItems.reduce((sum, p) => sum + (p.price * (p.quantity || 1)), 0);
+            const pickedItems = cartItems.filter(p => p.picked);
+            const pickedTotal = pickedItems.reduce((sum, p) => sum + (p.price * (p.quantity || 1)), 0);
+
+            const lines = [
+                `🛒 *LISTA DE LA COMPRA* (${dateStr} · ${timeStr})`,
+                ''
+            ];
+
+            CATEGORIES.forEach(cat => {
+                const itemsInCat = cartItems.filter(p => p.category === cat.id);
+                if (!itemsInCat.length) return;
+
+                lines.push(`*${cat.name}*`);
+                itemsInCat.forEach(item => {
+                    const qty = item.quantity || 1;
+                    const subtotal = item.price * qty;
+                    const checkMark = item.picked ? '✅' : '▫️';
+                    lines.push(`${checkMark} ${qty}x ${item.name} — *${formatEuro(subtotal)}*`);
+                });
+                lines.push('');
+            });
+
+            lines.push('------------------------');
+            lines.push(`📦 Productos: *${cartItems.length}* (${totalUnits} uds.)`);
+            lines.push(`💶 Total estimado: *${formatEuro(estimatedTotal)}*`);
+            if (pickedItems.length > 0) {
+                lines.push(`✅ Marcados (${pickedItems.length}): *${formatEuro(pickedTotal)}*`);
+            }
+
+            return lines.join('\n');
+        }
+
+        function openWhatsAppWithText(text) {
+            const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        function shareCartWhatsApp() {
+            const cartItems = state.products.filter(p => p.inCart);
+            if (cartItems.length === 0) {
+                showToast('No hay productos en el carro para enviar', 'warn');
+                return;
+            }
+            triggerHaptic(15);
+            const message = buildCartWhatsAppMessage(cartItems);
+            openWhatsAppWithText(message);
+            showToast('Abriendo WhatsApp...', 'check');
+        }
+
+        function shareTicketWhatsApp(ticketId) {
+            const ticket = state.tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            const lines = [
+                `🧾 *TICKET DE COMPRA* (${ticket.dateLabel} · ${ticket.timeLabel})`,
+                ''
+            ];
+
+            ticket.items.forEach(it => {
+                const qty = it.quantity || 1;
+                lines.push(`• ${qty}x ${it.name} — *${formatEuro(it.subtotal)}*`);
+            });
+
+            lines.push('------------------------');
+            lines.push(`📦 *${ticket.items.length}* prod. (${ticket.units} uds.)`);
+            lines.push(`💶 *TOTAL: ${formatEuro(ticket.total)}*`);
+
+            triggerHaptic(15);
+            openWhatsAppWithText(lines.join('\n'));
+            showToast('Abriendo WhatsApp...', 'check');
         }
 
         function exportAllTicketsJSON() {
