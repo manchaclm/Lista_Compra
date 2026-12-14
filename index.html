@@ -498,6 +498,11 @@
                     </div>
                 </div>
 
+                <label class="flex items-center gap-3 p-3 rounded-2xl bg-amber-50/80 border border-amber-200/80 cursor-pointer">
+                    <input type="checkbox" id="new-byweight" class="w-5 h-5 rounded text-amber-600 focus:ring-amber-500">
+                    <span class="text-sm font-semibold text-slate-800">Venta por peso (precio en €/kg)</span>
+                </label>
+
                 <label class="flex items-center gap-3 p-3 rounded-2xl bg-rose-50/70 border border-rose-200/80 cursor-pointer">
                     <input type="checkbox" id="new-tocart" checked class="w-5 h-5 rounded text-rose-600 focus:ring-rose-500">
                     <span class="text-sm font-semibold text-slate-800">Marcar con X y meter en el carro</span>
@@ -734,10 +739,11 @@
                 { name: "Iceberg", price: 1.03 },
                 { name: "Pepino", price: 0.77 },
                 { name: "Limón", price: 0.89 },
-                { name: "Manzana golden", price: 1.24 },
-                { name: "Naranja", price: 2.33 },
-                { name: "Kiwi verde", price: 2.74 },
+                { name: "Manzana golden", price: 2.00, byWeight: true },
+                { name: "Naranja", price: 1.99 },
+                { name: "Kiwi verde", price: 3.35, byWeight: true },
                 { name: "Kaki", price: 1.51 },
+                { name: "Kaki bandeja", price: 2.50 },
                 { name: "Brócoli", price: 1.80 },
                 { name: "Apio verde", price: 0.82 },
                 { name: "Cebollino", price: 1.80 },
@@ -746,21 +752,27 @@
             ],
             carniceria: [
                 { name: "Pollo entero limpio", price: 6.07 },
-                { name: "Jamoncitos de pollo", price: 3.30 },
+                { name: "Jamoncitos de pollo", price: 3.50 },
                 { name: "Costilla churrasco", price: 5.32 },
                 { name: "Burger M Va/Ce 500g", price: 4.30 },
+                { name: "Burger pollo", price: 3.80 },
                 { name: "Solomillo marin cong", price: 5.52 },
                 { name: "Alas congeladas", price: 3.60 },
                 { name: "Pollo relleno asado", price: 2.40 },
                 { name: "C Pollo Ter FY V", price: 6.00 },
                 { name: "Jamón S. Extra Fino", price: 2.45 },
+                { name: "Taco jamón curado", price: 3.41 },
+                { name: "Hueso jamon curado", price: 1.34 },
                 { name: "Bacon lonchas", price: 2.30 },
                 { name: "Maxi York lonchas", price: 2.40 },
                 { name: "Mini taquitos jamón", price: 2.65 },
                 { name: "Lomo asado lonchas", price: 2.60 },
+                { name: "Lomo embuchado", price: 2.55 },
+                { name: "Lomo adobado", price: 3.83 },
+                { name: "Panceta iberica sal", price: 2.68 },
                 { name: "Chorizo Pamplona", price: 2.05 },
                 { name: "Chorizo oreado", price: 2.66 },
-                { name: "Fuet Espetec Extra", price: 2.57 },
+                { name: "Fuet Espetec Extra", price: 2.50 },
                 { name: "Salch Frankfurt Ques", price: 1.85 },
                 { name: "P. Pav Red. Sal Bipa", price: 3.95 }
             ],
@@ -778,13 +790,17 @@
                 { name: "Hielo cubito 2kg", price: 1.00 }
             ],
             lacteos: [
-                { name: "Leche entera", price: 0.97 },
+                { name: "Leche entera", price: 0.96 },
                 { name: "Leche semi calcio", price: 1.05 },
+                { name: "Leche desnat. calcio", price: 1.02 },
                 { name: "12 Huevos medianos-M", price: 2.85 },
                 { name: "Q rallado fundir", price: 2.40 },
                 { name: "Q semi mezcla", price: 4.15 },
+                { name: "Q. lonchas light", price: 2.90 },
+                { name: "Margarina ligera", price: 1.45 },
                 { name: "Yog 0%0% fresa", price: 0.90 },
                 { name: "Yog 0%0% limón", price: 0.90 },
+                { name: "Desnat. natural edulc", price: 1.05 },
                 { name: "Natillas vainilla", price: 1.05 },
                 { name: "Levadura fresca", price: 0.50 }
             ],
@@ -792,31 +808,39 @@
                 { name: "Barra de pan", price: 0.50 },
                 { name: "Barra de pan 3 uds", price: 1.19 },
                 { name: "Barra campesina", price: 0.65 },
+                { name: "Baguette jamon", price: 2.10 },
                 { name: "Pan de leche", price: 1.80 },
                 { name: "Pan hot dog", price: 0.90 },
                 { name: "Pan semillas", price: 1.50 },
                 { name: "Pan blanco familiar", price: 1.18 },
+                { name: "Wrapidos texas", price: 3.10 },
                 { name: "Croissant cacao", price: 1.75 },
                 { name: "Crepes rell choco", price: 1.45 },
                 { name: "Tartaletes fresa", price: 1.05 },
                 { name: "Gall digestive avena", price: 1.00 },
                 { name: "Marias doradas", price: 1.40 },
+                { name: "Choco galleta", price: 1.75 },
                 { name: "Avena crunchy", price: 1.90 },
                 { name: "Muesli frutos secos", price: 2.10 },
+                { name: "Barr muesli frut sec", price: 1.65 },
                 { name: "Crema cacao 1 sabor", price: 2.05 },
                 { name: "Chicle hierba lámina", price: 1.00 },
+                { name: "Chicle menta suave", price: 1.00 },
                 { name: "Caramelo nata s/azuc", price: 1.15 },
                 { name: "Caramelos lima 0%", price: 1.50 }
             ],
             bebidas: [
                 { name: "Aguadoy P-6x500ml", price: 1.44 },
+                { name: "Aguadoy 6L", price: 0.82 },
                 { name: "Cola Zero 2L", price: 0.75 },
+                { name: "Coca-cola zero 2L", price: 2.19 },
                 { name: "Coca Cola Zero 4L", price: 4.00 },
                 { name: "Fanta naranja 4L", price: 3.00 },
                 { name: "Sunny Florida 1,25L", price: 1.50 },
+                { name: "Bebida fruta bahamas", price: 1.25 },
                 { name: "Iso limón zero", price: 1.00 },
                 { name: "Isotónico limón", price: 1.00 },
-                { name: "Cerveza clasica lata", price: 3.72 },
+                { name: "Cerveza clasica lata", price: 3.60 },
                 { name: "La Mancha tinto", price: 1.30 },
                 { name: "Scotch whisky", price: 6.15 },
                 { name: "Vino blanco brick", price: 0.90 }
@@ -824,10 +848,14 @@
             despensa: [
                 { name: "Atún claro giras PK6", price: 4.30 },
                 { name: "Atún claro giras PK3", price: 2.70 },
+                { name: "Garbanzo m.cocido", price: 0.80 },
+                { name: "Menestra", price: 1.75 },
+                { name: "Pepinillo pequeño", price: 1.45 },
                 { name: "Piña s/az añadido", price: 1.00 },
-                { name: "Piña s/az añadido P6", price: 1.50 },
+                { name: "Piña s/az añadido P6", price: 1.55 },
                 { name: "Mayonesa 500ml", price: 1.20 },
-                { name: "Tomate triturado", price: 0.98 },
+                { name: "Ketchup zero", price: 1.60 },
+                { name: "Tomate triturado", price: 1.00 },
                 { name: "Tom. receta artesana", price: 2.00 },
                 { name: "Salsa de soja salada", price: 1.25 },
                 { name: "Salsa piri piri", price: 1.00 },
@@ -838,22 +866,24 @@
                 { name: "Sal fina", price: 0.40 },
                 { name: "Cominos molidos", price: 1.20 },
                 { name: "Café descafeinado", price: 0.75 },
-                { name: "Café soluble descaf", price: 3.15 }
+                { name: "Café soluble descaf", price: 3.10 }
             ],
             aperitivos: [
-                { name: "Pat. classicas", price: 1.90 },
-                { name: "Cocktail natural", price: 2.80 },
+                { name: "Pat. classicas", price: 1.80 },
+                { name: "Cocktail natural", price: 2.60 },
                 { name: "Almendra natural", price: 2.50 },
-                { name: "Pipa gigante aguasal", price: 1.20 },
+                { name: "Pipa gigante aguasal", price: 1.10 },
                 { name: "Galletitas saladas", price: 1.20 },
                 { name: "Maxi hamburguesa", price: 0.85 },
                 { name: "Pizzas jamon+queso P", price: 2.90 }
             ],
             limpieza: [
-                { name: "Higienico doble roll", price: 2.30 },
-                { name: "200 servil. blancas", price: 1.25 },
+                { name: "Higienico doble roll", price: 4.70 },
+                { name: "200 servil. blancas", price: 1.20 },
                 { name: "Papel vegetal 30h", price: 1.70 },
                 { name: "Detergente Marsella", price: 3.40 },
+                { name: "Suavizante floral", price: 1.80 },
+                { name: "Cápsulas todo en 1", price: 3.75 },
                 { name: "Lavavajillas fresh", price: 5.85 },
                 { name: "Lavavajillas ultra", price: 2.00 },
                 { name: "Abrillantador vajill", price: 1.20 },
@@ -867,12 +897,15 @@
             higiene: [
                 { name: "Gel frutal", price: 1.05 },
                 { name: "Fresh gel", price: 1.10 },
+                { name: "Champu en seco", price: 1.80 },
+                { name: "Laca spray", price: 2.45 },
                 { name: "Serum Liss & Frizz", price: 3.50 },
                 { name: "Locion reafirmante", price: 5.30 },
+                { name: "Quitaesmalte c/acet", price: 1.15 },
                 { name: "Colg. triple accion", price: 1.95 },
                 { name: "Total action enj.", price: 1.35 },
                 { name: "Explosion action enj", price: 1.35 },
-                { name: "Pañuelos 4 cap 10x10", price: 1.05 },
+                { name: "Pañuelos 4 cap 10x10", price: 1.10 },
                 { name: "Toall.bebe fresc.80", price: 1.05 },
                 { name: "Polvo desod pies", price: 2.00 },
                 { name: "Esparadrapo textil", price: 1.40 }
@@ -882,7 +915,7 @@
         // =========================================================================
         // 4. ESTADO Y PERSISTENCIA EN LOCALSTORAGE
         // =========================================================================
-        const STORAGE_KEY = 'mercadona_pwa_v4';
+        const STORAGE_KEY = 'mercadona_pwa_v5';
 
         let state = {
             products: [],
@@ -891,7 +924,8 @@
             searchQuery: '',
             selectedCategory: 'all',
             collapsed: {},
-            editingPriceId: null
+            editingPriceId: null,
+            editingWeightId: null
         };
 
         function formatEuro(num) {
@@ -908,6 +942,29 @@
             return isNaN(parsed) ? 0 : Math.max(0, Math.round(parsed * 100) / 100);
         }
 
+        function formatWeight(kg) {
+            return (Number(kg) || 0).toLocaleString('es-ES', {
+                minimumFractionDigits: 3,
+                maximumFractionDigits: 3
+            }) + ' kg';
+        }
+
+        function parseWeight(val) {
+            if (typeof val === 'number') return isNaN(val) ? 0.1 : Math.max(0.01, Math.round(val * 1000) / 1000);
+            const clean = String(val || '').replace(/[^\d.,]/g, '').replace(',', '.');
+            const parsed = parseFloat(clean);
+            return isNaN(parsed) ? 0.1 : Math.max(0.01, Math.round(parsed * 1000) / 1000);
+        }
+
+        function formatUnitPrice(item) {
+            return item.byWeight ? `${formatEuro(item.price)}/kg` : formatEuro(item.price);
+        }
+
+        function getItemLineTotal(item, fallbackQty = 1) {
+            const qty = item.byWeight ? (Number(item.weight) || 1) : (Number(fallbackQty) || 1);
+            return Math.round(item.price * qty * 100) / 100;
+        }
+
         function createDefaultProducts() {
             const items = [];
             let idx = 1;
@@ -919,6 +976,8 @@
                         category: catId,
                         price: entry.price,
                         defaultPrice: entry.price,
+                        byWeight: !!entry.byWeight,
+                        weight: 1,
                         quantity: 1,
                         inCart: false,
                         picked: false,
@@ -938,6 +997,8 @@
                     if (Array.isArray(data.products) && data.products.length > 0) {
                         state.products = data.products.map(p => ({
                             ...p,
+                            byWeight: !!p.byWeight,
+                            weight: Math.max(0.01, Number(p.weight) || 1),
                             quantity: Math.max(1, Number(p.quantity) || 1),
                             inCart: !!p.inCart,
                             picked: !!p.picked,
@@ -982,7 +1043,7 @@
          * - Si se desmarca la 'X', desaparece del carro (`inCart = false`, `picked = false`).
          */
         function togglePantrySelection(id) {
-            if (state.editingPriceId) return;
+            if (state.editingPriceId || state.editingWeightId) return;
 
             const prod = state.products.find(p => p.id === id);
             if (!prod) return;
@@ -990,6 +1051,7 @@
             triggerHaptic(18);
             prod.inCart = !prod.inCart;
             prod.quantity = 1;
+            prod.weight = 1;
             if (!prod.inCart) {
                 prod.picked = false;
             }
@@ -1004,13 +1066,8 @@
             }
         }
 
-        /**
-         * En el Carro:
-         * - Al pulsar un producto como comprado ('picked'), NO desaparece del carro.
-         * - Se marca/desmarca como comprado y se suma/resta en la cuenta final.
-         */
         function toggleCartPicked(id) {
-            if (state.editingPriceId) return;
+            if (state.editingPriceId || state.editingWeightId) return;
 
             const prod = state.products.find(p => p.id === id);
             if (!prod || !prod.inCart) return;
@@ -1018,7 +1075,7 @@
             triggerHaptic(16);
             prod.picked = !prod.picked;
 
-            const lineTotal = prod.price * (prod.quantity || 1);
+            const lineTotal = getItemLineTotal(prod, prod.quantity);
             saveState();
             renderAll();
 
@@ -1049,11 +1106,76 @@
             renderAll();
         }
 
+        function changeWeight(event, id, delta) {
+            event.stopPropagation();
+            const prod = state.products.find(p => p.id === id);
+            if (!prod) return;
+
+            triggerHaptic(12);
+            const nextW = Math.round(((Number(prod.weight) || 1) + delta) * 1000) / 1000;
+            if (nextW <= 0) {
+                prod.inCart = false;
+                prod.picked = false;
+                prod.weight = 1;
+                showToast(`Quitado del carro: ${prod.name}`, 'check');
+            } else {
+                prod.weight = nextW;
+            }
+
+            saveState();
+            renderAll();
+        }
+
+        function startInlineWeightEdit(event, id) {
+            event.stopPropagation();
+            triggerHaptic(10);
+            state.editingWeightId = id;
+            state.editingPriceId = null;
+            renderAll();
+
+            setTimeout(() => {
+                const input = document.getElementById(`inline-weight-${id}`);
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            }, 30);
+        }
+
+        function commitInlineWeightEdit(id) {
+            if (state.editingWeightId !== id) return;
+            const input = document.getElementById(`inline-weight-${id}`);
+            const prod = state.products.find(p => p.id === id);
+
+            if (input && prod) {
+                const newW = parseWeight(input.value);
+                prod.weight = newW;
+                triggerHaptic([10, 30, 10]);
+                showToast(`Peso: ${formatWeight(newW)} (${formatEuro(getItemLineTotal(prod))})`, 'tag');
+            }
+
+            state.editingWeightId = null;
+            saveState();
+            renderAll();
+        }
+
+        function handleInlineWeightKey(event, id) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                commitInlineWeightEdit(id);
+            } else if (event.key === 'Escape') {
+                event.preventDefault();
+                state.editingWeightId = null;
+                renderAll();
+            }
+        }
+
         // Edición INLINE de precio con teclado decimal nativo
         function startInlinePriceEdit(event, id) {
             event.stopPropagation();
             triggerHaptic(10);
             state.editingPriceId = id;
+            state.editingWeightId = null;
             renderAll();
 
             setTimeout(() => {
@@ -1075,7 +1197,7 @@
                 if (Math.abs(newPrice - prod.price) > 0.001) {
                     prod.price = newPrice;
                     triggerHaptic([10, 30, 10]);
-                    showToast(`Precio actualizado: ${formatEuro(newPrice)}`, 'tag');
+                    showToast(`Precio actualizado: ${formatUnitPrice(prod)}`, 'tag');
                 }
             }
 
@@ -1116,13 +1238,11 @@
                 return;
             }
 
-            // Si hay productos marcados como comprados ('picked'), guardamos esos;
-            // si ninguno está marcado aún, guardamos los productos presentes en el carro.
             const pickedItems = cartItems.filter(p => p.picked);
             const itemsToSave = pickedItems.length > 0 ? pickedItems : cartItems;
 
-            const total = itemsToSave.reduce((sum, p) => sum + (p.price * (p.quantity || 1)), 0);
-            const units = itemsToSave.reduce((sum, p) => sum + (p.quantity || 1), 0);
+            const total = itemsToSave.reduce((sum, p) => sum + getItemLineTotal(p, p.quantity), 0);
+            const units = itemsToSave.reduce((sum, p) => sum + (p.byWeight ? 1 : (p.quantity || 1)), 0);
 
             const now = new Date();
             const ticket = {
@@ -1145,8 +1265,10 @@
                     name: p.name,
                     category: p.category,
                     price: p.price,
+                    byWeight: !!p.byWeight,
+                    weight: Number(p.weight) || 1,
                     quantity: p.quantity || 1,
-                    subtotal: Math.round(p.price * (p.quantity || 1) * 100) / 100
+                    subtotal: getItemLineTotal(p, p.quantity)
                 }))
             };
 
@@ -1175,6 +1297,7 @@
                         p.inCart = false;
                         p.picked = false;
                         p.quantity = 1;
+                        p.weight = 1;
                     });
                     state.searchQuery = '';
                     state.selectedCategory = 'all';
@@ -1369,7 +1492,7 @@
                 if (catProducts.length === 0) return;
 
                 const isCollapsed = !!state.collapsed[`${listType}_${cat.id}`] && !state.searchQuery;
-                const catSubtotal = catProducts.reduce((sum, p) => sum + (p.price * (isCart ? p.quantity : 1)), 0);
+                const catSubtotal = catProducts.reduce((sum, p) => sum + (isCart ? getItemLineTotal(p, p.quantity) : p.price), 0);
                 const catMarkedCount = catProducts.filter(p => isCart ? p.picked : p.inCart).length;
 
                 html += `
@@ -1408,9 +1531,11 @@
 
         function renderProductRow(item, isCart) {
             const isEditing = state.editingPriceId === item.id;
+            const isEditingWeight = state.editingWeightId === item.id;
             const isModified = Math.abs(item.price - item.defaultPrice) > 0.001;
             const qty = item.quantity || 1;
-            const lineTotal = item.price * qty;
+            const weightKg = Number(item.weight) || 1;
+            const lineTotal = getItemLineTotal(item, qty);
 
             const priceWidget = isEditing
                 ? `
@@ -1423,9 +1548,9 @@
                                 value="${item.price.toFixed(2).replace('.', ',')}"
                                 onkeydown="handleInlinePriceKey(event, '${item.id}')"
                                 onblur="commitInlinePriceEdit('${item.id}')"
-                                class="w-20 h-11 pl-2 pr-5 rounded-xl border-2 border-emerald-600 bg-white text-right text-sm font-extrabold text-slate-900 tabular-nums outline-none"
+                                class="w-24 h-11 pl-2 pr-8 rounded-xl border-2 border-emerald-600 bg-white text-right text-sm font-extrabold text-slate-900 tabular-nums outline-none"
                             >
-                            <span class="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">€</span>
+                            <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">${item.byWeight ? '€/kg' : '€'}</span>
                         </div>
                     </div>
                 `
@@ -1439,15 +1564,12 @@
                             ? 'bg-blue-50 text-blue-700 border border-blue-200' 
                             : 'bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800'}"
                     >
-                        <span>${formatEuro(item.price)}</span>
+                        <span>${formatUnitPrice(item)}</span>
                         <i data-lucide="pencil" class="w-3 h-3 opacity-60"></i>
                     </button>
                 `;
 
             if (!isCart) {
-                // FILA EN DESPENSA:
-                // - Nunca desaparece al seleccionarse.
-                // - Si `item.inCart` es true, muestra una 'X' roja destacada y estilo seleccionado.
                 const selected = !!item.inCart;
                 return `
                     <div 
@@ -1502,10 +1624,73 @@
                 `;
             }
 
-            // FILA EN CARRO DE LA COMPRA:
-            // - Al marcar `item.picked`, permanece en el carro tachado y con check de comprado,
-            //   sumándose a la cuenta final.
             const picked = !!item.picked;
+            const quantityOrWeightControl = item.byWeight
+                ? `
+                    <div onclick="event.stopPropagation()" class="flex items-center bg-amber-50/80 border border-amber-200 rounded-2xl p-0.5 shadow-2xs shrink-0">
+                        <button 
+                            type="button" 
+                            onclick="changeWeight(event, '${item.id}', -0.05)" 
+                            aria-label="Restar 50 gramos"
+                            class="native-tap w-9 h-10 rounded-xl flex items-center justify-center text-slate-700 hover:bg-amber-100/80"
+                        >
+                            <i data-lucide="minus" class="w-4 h-4 stroke-[2.5]"></i>
+                        </button>
+                        ${isEditingWeight ? `
+                            <div class="relative px-1">
+                                <input
+                                    type="text"
+                                    inputmode="decimal"
+                                    id="inline-weight-${item.id}"
+                                    value="${weightKg.toFixed(3).replace('.', ',')}"
+                                    onkeydown="handleInlineWeightKey(event, '${item.id}')"
+                                    onblur="commitInlineWeightEdit('${item.id}')"
+                                    class="w-20 h-9 pl-1.5 pr-6 rounded-lg border-2 border-amber-500 bg-white text-right text-xs font-extrabold text-slate-900 tabular-nums outline-none"
+                                >
+                                <span class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-slate-400">kg</span>
+                            </div>
+                        ` : `
+                            <button
+                                type="button"
+                                onclick="startInlineWeightEdit(event, '${item.id}')"
+                                aria-label="Editar peso en kilogramos"
+                                class="px-1.5 h-10 text-xs font-extrabold text-amber-950 tabular-nums whitespace-nowrap flex items-center gap-0.5"
+                            >
+                                <span>${formatWeight(weightKg)}</span>
+                            </button>
+                        `}
+                        <button 
+                            type="button" 
+                            onclick="changeWeight(event, '${item.id}', 0.05)" 
+                            aria-label="Sumar 50 gramos"
+                            class="native-tap w-9 h-10 rounded-xl flex items-center justify-center text-slate-700 hover:bg-amber-100/80"
+                        >
+                            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                        </button>
+                    </div>
+                `
+                : `
+                    <div onclick="event.stopPropagation()" class="flex items-center bg-white border border-slate-200 rounded-2xl p-0.5 shadow-2xs shrink-0">
+                        <button 
+                            type="button" 
+                            onclick="changeQuantity(event, '${item.id}', -1)" 
+                            aria-label="Quitar una unidad"
+                            class="native-tap w-10 h-10 rounded-xl flex items-center justify-center text-slate-700 hover:bg-slate-100"
+                        >
+                            <i data-lucide="minus" class="w-4 h-4 stroke-[2.5]"></i>
+                        </button>
+                        <span class="w-7 text-center text-sm font-extrabold text-slate-900 tabular-nums">${qty}</span>
+                        <button 
+                            type="button" 
+                            onclick="changeQuantity(event, '${item.id}', 1)" 
+                            aria-label="Añadir una unidad"
+                            class="native-tap w-10 h-10 rounded-xl flex items-center justify-center text-slate-700 hover:bg-slate-100"
+                        >
+                            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                        </button>
+                    </div>
+                `;
+
             return `
                 <div 
                     onclick="toggleCartPicked('${item.id}')" 
@@ -1549,33 +1734,14 @@
                             <div class="mt-0.5 flex items-center gap-1.5 flex-wrap">
                                 ${priceWidget}
                                 <span class="text-xs font-extrabold tabular-nums ${picked ? 'text-emerald-700' : 'text-slate-600'}">
-                                    ${qty > 1 ? `= ${formatEuro(lineTotal)}` : ''}
+                                    ${(item.byWeight || qty > 1) ? `= ${formatEuro(lineTotal)}` : ''}
                                 </span>
                                 ${picked ? `<span class="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-md">Comprado</span>` : ''}
                             </div>
                         </div>
                     </div>
 
-                    <!-- Botones táctiles - / + de mínimo 44x44px -->
-                    <div onclick="event.stopPropagation()" class="flex items-center bg-white border border-slate-200 rounded-2xl p-0.5 shadow-2xs shrink-0">
-                        <button 
-                            type="button" 
-                            onclick="changeQuantity(event, '${item.id}', -1)" 
-                            aria-label="Quitar una unidad"
-                            class="native-tap w-10 h-10 rounded-xl flex items-center justify-center text-slate-700 hover:bg-slate-100"
-                        >
-                            <i data-lucide="minus" class="w-4 h-4 stroke-[2.5]"></i>
-                        </button>
-                        <span class="w-7 text-center text-sm font-extrabold text-slate-900 tabular-nums">${qty}</span>
-                        <button 
-                            type="button" 
-                            onclick="changeQuantity(event, '${item.id}', 1)" 
-                            aria-label="Añadir una unidad"
-                            class="native-tap w-10 h-10 rounded-xl flex items-center justify-center text-slate-700 hover:bg-slate-100"
-                        >
-                            <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
-                        </button>
-                    </div>
+                    ${quantityOrWeightControl}
                 </div>
             `;
         }
@@ -1584,14 +1750,13 @@
             const cartItems = state.products.filter(p => p.inCart);
             const pickedItems = cartItems.filter(p => p.picked);
 
-            const totalUnits = cartItems.reduce((acc, p) => acc + (p.quantity || 1), 0);
-            const estimatedSum = cartItems.reduce((acc, p) => acc + (p.price * (p.quantity || 1)), 0);
-            const pickedSum = pickedItems.reduce((acc, p) => acc + (p.price * (p.quantity || 1)), 0);
+            const totalUnits = cartItems.reduce((acc, p) => acc + (p.byWeight ? 1 : (p.quantity || 1)), 0);
+            const estimatedSum = cartItems.reduce((acc, p) => acc + getItemLineTotal(p, p.quantity), 0);
+            const pickedSum = pickedItems.reduce((acc, p) => acc + getItemLineTotal(p, p.quantity), 0);
 
             const formattedEstimated = formatEuro(estimatedSum);
             const formattedPicked = formatEuro(pickedSum);
 
-            // Cabecera y Barra Inferior
             if (state.currentView === 'cart') {
                 document.getElementById('header-total-label').textContent = 'Cuenta Final';
                 document.getElementById('header-total-badge').textContent = formattedPicked;
@@ -1610,7 +1775,6 @@
                 navBadge.classList.add('hidden');
             }
 
-            // Vista Despensa (siempre muestra todos los productos del catálogo)
             document.getElementById('pantry-count-pill').textContent = state.products.length;
             const selectedPill = document.getElementById('pantry-selected-pill');
             if (cartItems.length > 0) {
@@ -1623,7 +1787,6 @@
             const anyExpanded = CATEGORIES.some(c => !state.collapsed[`pantry_${c.id}`]);
             document.getElementById('toggle-collapse-btn').textContent = anyExpanded ? 'Contraer todo' : 'Expandir todo';
 
-            // Vista Carro
             document.getElementById('cart-picked-total').textContent = formattedPicked;
             document.getElementById('cart-picked-badge').textContent = `${pickedItems.length} / ${cartItems.length} marcados`;
             document.getElementById('cart-estimated-total').textContent = formattedEstimated;
@@ -1648,7 +1811,6 @@
                 shareHtmlBtn.classList.toggle('cursor-not-allowed', cartItems.length === 0);
             }
 
-            // Contadores de tickets
             const tCount = state.tickets.length;
             document.getElementById('tickets-count-label').textContent = tCount;
             document.getElementById('settings-tickets-count').textContent = tCount;
@@ -1720,7 +1882,7 @@
                     <div class="border-t border-slate-200/70 pt-2 space-y-1 max-h-36 overflow-y-auto">
                         ${ticket.items.map(it => `
                             <div class="flex items-center justify-between text-xs text-slate-700 gap-2">
-                                <span class="truncate">${it.quantity > 1 ? `<strong>${it.quantity}x</strong> ` : ''}${it.name}</span>
+                                <span class="truncate">${it.byWeight ? `<strong>${formatWeight(it.weight)}</strong> ` : (it.quantity > 1 ? `<strong>${it.quantity}x</strong> ` : '')}${it.name}</span>
                                 <span class="font-bold tabular-nums shrink-0">${formatEuro(it.subtotal)}</span>
                             </div>
                         `).join('')}
@@ -1747,7 +1909,7 @@
                 'MI COMPRA MERCADONA - TICKET',
                 `Fecha: ${ticket.dateLabel} - Hora: ${ticket.timeLabel}`,
                 '----------------------------------------',
-                ...ticket.items.map(it => `${it.quantity}x ${it.name} -> ${formatEuro(it.subtotal)}`),
+                ...ticket.items.map(it => `${it.byWeight ? formatWeight(it.weight) : it.quantity + 'x'} ${it.name} -> ${formatEuro(it.subtotal)}`),
                 '----------------------------------------',
                 `TOTAL: ${formatEuro(ticket.total)}`
             ];
@@ -1768,6 +1930,8 @@
                     n: p.name,
                     c: p.category,
                     pr: Number(p.price) || 0,
+                    w: !!p.byWeight ? 1 : 0,
+                    kg: Number(p.weight) || 1,
                     q: Math.max(1, Number(p.quantity) || 1),
                     pk: !!p.picked
                 }));
@@ -1802,6 +1966,8 @@
                     category: CATEGORIES.some(c => c.id === it.c) ? it.c : 'despensa',
                     price: Math.max(0, Number(it.pr) || 0),
                     defaultPrice: Math.max(0, Number(it.pr) || 0),
+                    byWeight: !!it.w,
+                    weight: Math.max(0.01, Number(it.kg) || 1),
                     quantity: Math.max(1, Number(it.q) || 1),
                     inCart: true,
                     picked: !!it.pk,
@@ -1835,10 +2001,10 @@
                 minute: '2-digit'
             });
 
-            const totalUnits = cartItems.reduce((sum, p) => sum + (p.quantity || 1), 0);
-            const estimatedTotal = cartItems.reduce((sum, p) => sum + (p.price * (p.quantity || 1)), 0);
+            const totalUnits = cartItems.reduce((sum, p) => sum + (p.byWeight ? 1 : (p.quantity || 1)), 0);
+            const estimatedTotal = cartItems.reduce((sum, p) => sum + getItemLineTotal(p, p.quantity), 0);
             const pickedItems = cartItems.filter(p => p.picked);
-            const pickedTotal = pickedItems.reduce((sum, p) => sum + (p.price * (p.quantity || 1)), 0);
+            const pickedTotal = pickedItems.reduce((sum, p) => sum + getItemLineTotal(p, p.quantity), 0);
 
             const lines = [
                 `🛒 *LISTA DE LA COMPRA* (${dateStr} · ${timeStr})`,
@@ -1852,9 +2018,10 @@
                 lines.push(`*${cat.name}*`);
                 itemsInCat.forEach(item => {
                     const qty = item.quantity || 1;
-                    const subtotal = item.price * qty;
+                    const subtotal = getItemLineTotal(item, qty);
+                    const amountLabel = item.byWeight ? formatWeight(item.weight || 1) : `${qty}x`;
                     const checkMark = item.picked ? '✅' : '▫️';
-                    lines.push(`${checkMark} ${qty}x ${item.name} — *${formatEuro(subtotal)}*`);
+                    lines.push(`${checkMark} ${amountLabel} ${item.name} — *${formatEuro(subtotal)}*`);
                 });
                 lines.push('');
             });
@@ -1953,8 +2120,10 @@
                     const rowId = cat.id + '_' + i;
                     const qty = Math.max(1, Number(it.quantity) || 1);
                     const price = Number(it.price) || 0;
-                    const sub = Math.round(price * qty * 100) / 100;
+                    const sub = getItemLineTotal(it, qty);
                     const isDone = !!it.picked;
+                    const labelPrefix = it.byWeight ? formatWeight(it.weight || 1) : `${qty}x`;
+                    const unitMeta = it.byWeight ? `${formatEuro(price)} / kg` : `${formatEuro(price)} / ud.`;
 
                     totalSum += sub;
                     totalCount++;
@@ -1965,8 +2134,8 @@
 
                     return `<div class="row${isDone ? ' done' : ''}" data-id="${rowId}" data-sub="${sub.toFixed(2)}">`
                         + `<div class="box">${isDone ? '✓' : ''}</div>`
-                        + `<div class="info"><div class="name">${qty}x ${escapeHtmlText(it.name)}</div>`
-                        + `<div class="meta">${formatEuro(price)} / ud.</div></div>`
+                        + `<div class="info"><div class="name">${labelPrefix} ${escapeHtmlText(it.name)}</div>`
+                        + `<div class="meta">${unitMeta}</div></div>`
                         + `<div class="total">${formatEuro(sub)}</div>`
                         + `</div>`;
                 }).join('');
@@ -2155,8 +2324,8 @@ button{border:none;border-radius:12px;padding:11px 14px;font-size:13px;font-weig
             ];
 
             ticket.items.forEach(it => {
-                const qty = it.quantity || 1;
-                lines.push(`• ${qty}x ${it.name} — *${formatEuro(it.subtotal)}*`);
+                const qtyLabel = it.byWeight ? formatWeight(it.weight || 1) : `${it.quantity || 1}x`;
+                lines.push(`• ${qtyLabel} ${it.name} — *${formatEuro(it.subtotal)}*`);
             });
 
             lines.push('------------------------');
@@ -2379,6 +2548,7 @@ button{border:none;border-radius:12px;padding:11px 14px;font-size:13px;font-weig
             sel.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
             document.getElementById('new-name').value = '';
             document.getElementById('new-price').value = '';
+            document.getElementById('new-byweight').checked = false;
             clearNewProductPhoto();
             document.getElementById('add-modal').classList.remove('hidden');
             lucide.createIcons();
@@ -2397,6 +2567,7 @@ button{border:none;border-radius:12px;padding:11px 14px;font-size:13px;font-weig
 
             const category = document.getElementById('new-cat').value;
             const price = parseEuro(document.getElementById('new-price').value);
+            const byWeight = document.getElementById('new-byweight').checked;
             const inCart = document.getElementById('new-tocart').checked;
 
             state.products.unshift({
@@ -2405,6 +2576,8 @@ button{border:none;border-radius:12px;padding:11px 14px;font-size:13px;font-weig
                 category,
                 price,
                 defaultPrice: price,
+                byWeight,
+                weight: 1,
                 quantity: 1,
                 inCart,
                 picked: false,
