@@ -207,8 +207,8 @@
                     </button>
                 </div>
 
-                <!-- Botones principales: Guardar ticket, WhatsApp y Reset -->
-                <div id="cart-action-buttons" class="grid grid-cols-3 gap-2 pt-1">
+                <!-- Botones principales: Guardar ticket, WhatsApp, Archivo HTML y Reset -->
+                <div id="cart-action-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                     <button 
                         type="button"
                         id="save-ticket-btn"
@@ -227,6 +227,16 @@
                     >
                         <i data-lucide="share-2" class="w-4 h-4 stroke-[2.5] shrink-0"></i>
                         <span class="truncate">WhatsApp</span>
+                    </button>
+
+                    <button 
+                        type="button"
+                        id="share-html-btn"
+                        onclick="shareCartInteractiveFile()" 
+                        class="native-tap min-h-[48px] px-2.5 rounded-2xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm"
+                    >
+                        <i data-lucide="file-check-2" class="w-4 h-4 stroke-[2.5] shrink-0"></i>
+                        <span class="truncate">Lista HTML</span>
                     </button>
 
                     <button 
@@ -1631,6 +1641,13 @@
                 whatsappBtn.classList.toggle('cursor-not-allowed', cartItems.length === 0);
             }
 
+            const shareHtmlBtn = document.getElementById('share-html-btn');
+            if (shareHtmlBtn) {
+                shareHtmlBtn.disabled = cartItems.length === 0;
+                shareHtmlBtn.classList.toggle('opacity-40', cartItems.length === 0);
+                shareHtmlBtn.classList.toggle('cursor-not-allowed', cartItems.length === 0);
+            }
+
             // Contadores de tickets
             const tCount = state.tickets.length;
             document.getElementById('tickets-count-label').textContent = tCount;
@@ -1745,6 +1762,67 @@
             showToast('Ticket descargado (.txt)', 'check');
         }
 
+        function encodeSharedCartPayload(cartItems) {
+            try {
+                const compact = cartItems.map(p => ({
+                    n: p.name,
+                    c: p.category,
+                    pr: Number(p.price) || 0,
+                    q: Math.max(1, Number(p.quantity) || 1),
+                    pk: !!p.picked
+                }));
+                const jsonStr = JSON.stringify(compact);
+                const bytes = new TextEncoder().encode(jsonStr);
+                let binary = '';
+                for (let i = 0; i < bytes.length; i++) {
+                    binary += String.fromCharCode(bytes[i]);
+                }
+                return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function decodeSharedCartPayload(encoded) {
+            try {
+                if (!encoded) return null;
+                let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                const jsonStr = new TextDecoder().decode(bytes);
+                const arr = JSON.parse(jsonStr);
+                if (!Array.isArray(arr) || arr.length === 0) return null;
+                return arr.map((it, idx) => ({
+                    id: 'shared_' + idx + '_' + Date.now(),
+                    name: String(it.n || 'Producto').slice(0, 120),
+                    category: CATEGORIES.some(c => c.id === it.c) ? it.c : 'despensa',
+                    price: Math.max(0, Number(it.pr) || 0),
+                    defaultPrice: Math.max(0, Number(it.pr) || 0),
+                    quantity: Math.max(1, Number(it.q) || 1),
+                    inCart: true,
+                    picked: !!it.pk,
+                    isCustom: true,
+                    photo: null
+                }));
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function buildInteractiveShareUrl(cartItems) {
+            const encoded = encodeSharedCartPayload(cartItems);
+            if (!encoded) return '';
+            const base = (location.origin && location.origin.startsWith('http'))
+                ? (location.origin + location.pathname)
+                : '';
+            if (!base) return '';
+            return `${base}#list=${encoded}`;
+        }
+
         function buildCartWhatsAppMessage(cartItems) {
             const now = new Date();
             const dateStr = now.toLocaleDateString('es-ES', {
@@ -1788,7 +1866,45 @@
                 lines.push(`✅ Marcados (${pickedItems.length}): *${formatEuro(pickedTotal)}*`);
             }
 
+            const shareUrl = buildInteractiveShareUrl(cartItems);
+            if (shareUrl) {
+                lines.push('');
+                lines.push(`☑️ *Marcar productos al echarlos al carro:*`);
+                lines.push(shareUrl);
+            }
+
             return lines.join('\n');
+        }
+
+        function checkSharedCartHash() {
+            const hash = location.hash || '';
+            if (!hash.startsWith('#list=')) return false;
+            const encoded = hash.slice(6);
+            const sharedItems = decodeSharedCartPayload(encoded);
+            if (!sharedItems) return false;
+
+            // Merge shared items into current cart while preserving existing catalog
+            sharedItems.forEach(sItem => {
+                const existing = state.products.find(
+                    p => p.name.trim().toLowerCase() === sItem.name.trim().toLowerCase()
+                );
+                if (existing) {
+                    existing.inCart = true;
+                    existing.quantity = sItem.quantity;
+                    existing.picked = sItem.picked;
+                    if (sItem.price > 0) existing.price = sItem.price;
+                } else {
+                    state.products.unshift(sItem);
+                }
+            });
+
+            saveState();
+            try {
+                history.replaceState(null, '', location.pathname + location.search);
+            } catch (_) {
+                location.hash = '';
+            }
+            return true;
         }
 
         function openWhatsAppWithText(text) {
@@ -1806,6 +1922,157 @@
             const message = buildCartWhatsAppMessage(cartItems);
             openWhatsAppWithText(message);
             showToast('Abriendo WhatsApp...', 'check');
+        }
+
+        function buildStandaloneChecklistHTML(cartItems) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            const listId = 'chk_' + now.getTime();
+
+            const grouped = [];
+            CATEGORIES.forEach(cat => {
+                const items = cartItems.filter(p => p.category === cat.id);
+                if (items.length) {
+                    grouped.push({
+                        catName: cat.name,
+                        items: items.map((it, i) => ({
+                            id: cat.id + '_' + i,
+                            name: it.name,
+                            qty: Math.max(1, Number(it.quantity) || 1),
+                            price: Number(it.price) || 0,
+                            picked: !!it.picked
+                        }))
+                    });
+                }
+            });
+
+            const safeData = JSON.stringify(grouped).replace(/</g, '\u003c');
+
+            return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lista de la Compra · ${dateStr}</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#f1f5f9;color:#0f172a;padding-bottom:84px}
+header{position:sticky;top:0;z-index:10;background:#059669;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+header h1{margin:0;font-size:18px;font-weight:800}
+header p{margin:3px 0 0;font-size:12px;opacity:.9}
+.summary{display:flex;gap:8px;margin-top:10px}
+.pill{flex:1;background:rgba(0,0,0,.22);border-radius:12px;padding:8px 10px}
+.pill span{display:block;font-size:10px;text-transform:uppercase;opacity:.85;font-weight:700}
+.pill strong{font-size:16px;font-weight:800}
+main{max-width:600px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:18px;margin-bottom:12px;overflow:hidden;border:1px solid #e2e8f0}
+.cat{background:#f8fafc;padding:10px 14px;font-size:13px;font-weight:800;color:#334155;border-bottom:1px solid #e2e8f0}
+.row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid #f1f5f9;cursor:pointer;user-select:none}
+.row:last-child{border-bottom:none}
+.row.done{background:#ecfdf5}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;flex-shrink:0;background:#fff;color:#fff}
+.row.done .box{background:#059669;border-color:#059669}
+.info{flex:1;min-width:0}
+.name{font-size:15px;font-weight:700;word-break:break-word}
+.row.done .name{text-decoration:line-through;color:#64748b}
+.meta{font-size:12px;color:#64748b;margin-top:2px}
+.total{font-size:14px;font-weight:800;color:#0f172a;white-space:nowrap}
+.row.done .total{color:#059669}
+.bar{position:fixed;bottom:0;inset-x:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px;display:flex;gap:8px;justify-content:center}
+button{border:none;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:800;cursor:pointer}
+.btn-reset{background:#fee2e2;color:#b91c1c}
+.btn-all{background:#e0f2fe;color:#0369a1}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛒 Lista de la Compra</h1>
+  <p>Enviada el ${dateStr} · ${timeStr} — Toca cada producto al echarlo al carro</p>
+  <div class="summary">
+    <div class="pill"><span>En el carro</span><strong id="s-picked">0,00 € (0/0)</strong></div>
+    <div class="pill"><span>Total lista</span><strong id="s-total">0,00 €</strong></div>
+  </div>
+</header>
+<main id="app"></main>
+<div class="bar">
+  <button class="btn-reset" onclick="setAll(false)">Desmarcar todo</button>
+  <button class="btn-all" onclick="setAll(true)">Marcar todo</button>
+</div>
+<script>
+const KEY=${JSON.stringify(listId)};
+const GROUPS=${safeData};
+let checked={};
+try{checked=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+GROUPS.forEach(g=>g.items.forEach(it=>{if(checked[it.id]===undefined&&it.picked)checked[it.id]=true}));
+function eur(n){return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(checked))}catch(e){}}
+function toggle(id){checked[id]=!checked[id];if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}save();render()}
+function setAll(v){GROUPS.forEach(g=>g.items.forEach(it=>{checked[it.id]=v}));save();render()}
+function render(){
+  let total=0,pickedSum=0,count=0,pickedCount=0;
+  const app=document.getElementById('app');
+  app.innerHTML=GROUPS.map(g=>{
+    const rows=g.items.map(it=>{
+      const sub=it.price*it.qty;
+      const isDone=!!checked[it.id];
+      total+=sub;count++;
+      if(isDone){pickedSum+=sub;pickedCount++}
+      return '<div class="row'+(isDone?' done':'')+'" onclick="toggle(\''+it.id+'\')">'
+        +'<div class="box">'+(isDone?'✓':'')+'</div>'
+        +'<div class="info"><div class="name">'+it.qty+'x '+it.name+'</div>'
+        +'<div class="meta">'+eur(it.price)+' / ud.</div></div>'
+        +'<div class="total">'+eur(sub)+'</div></div>';
+    }).join('');
+    return '<div class="card"><div class="cat">'+g.catName+'</div>'+rows+'</div>';
+  }).join('');
+  document.getElementById('s-picked').textContent=eur(pickedSum)+' ('+pickedCount+'/'+count+')';
+  document.getElementById('s-total').textContent=eur(total);
+}
+render();
+<\/script>
+</body>
+</html>`;
+        }
+
+        async function shareCartInteractiveFile() {
+            const cartItems = state.products.filter(p => p.inCart);
+            if (cartItems.length === 0) {
+                showToast('No hay productos en el carro para exportar', 'warn');
+                return;
+            }
+            triggerHaptic(18);
+            const htmlContent = buildStandaloneChecklistHTML(cartItems);
+            const dateTag = new Date().toISOString().slice(0, 10);
+            const fileName = `lista_compra_${dateTag}.html`;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+
+            // Si el móvil soporta compartir archivos directamente (Android/iOS), abre la hoja de compartir hacia WhatsApp
+            if (navigator.canShare && navigator.share) {
+                try {
+                    const file = new File([blob], fileName, { type: 'text/html' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Lista de la Compra',
+                            text: 'Abre este archivo en Chrome/Safari para ir marcando los productos en el carro.'
+                        });
+                        showToast('Lista interactiva compartida', 'check');
+                        return;
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            // Respaldo: descarga el archivo .html para adjuntarlo en WhatsApp como Documento
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Archivo .html descargado · Adjúntalo en WhatsApp', 'check');
         }
 
         function shareTicketWhatsApp(ticketId) {
@@ -2192,8 +2459,14 @@
         // =========================================================================
         window.addEventListener('DOMContentLoaded', () => {
             loadState();
+            const loadedShared = checkSharedCartHash();
             renderCategoryPills();
-            renderAll();
+            if (loadedShared) {
+                switchView('cart');
+                showToast('Lista cargada: toca cada producto al echarlo', 'check');
+            } else {
+                renderAll();
+            }
         });
     </script>
 </body>
