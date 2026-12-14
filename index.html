@@ -1924,30 +1924,55 @@
             showToast('Abriendo WhatsApp...', 'check');
         }
 
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function buildStandaloneChecklistHTML(cartItems) {
             const now = new Date();
             const dateStr = now.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
             const timeStr = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
             const listId = 'chk_' + now.getTime();
 
-            const grouped = [];
+            let totalSum = 0;
+            let pickedSum = 0;
+            let totalCount = 0;
+            let pickedCount = 0;
+            let cardsHtml = '';
+
             CATEGORIES.forEach(cat => {
                 const items = cartItems.filter(p => p.category === cat.id);
-                if (items.length) {
-                    grouped.push({
-                        catName: cat.name,
-                        items: items.map((it, i) => ({
-                            id: cat.id + '_' + i,
-                            name: it.name,
-                            qty: Math.max(1, Number(it.quantity) || 1),
-                            price: Number(it.price) || 0,
-                            picked: !!it.picked
-                        }))
-                    });
-                }
-            });
+                if (!items.length) return;
 
-            const safeData = JSON.stringify(grouped).replace(/</g, '\u003c');
+                const rowsHtml = items.map((it, i) => {
+                    const rowId = cat.id + '_' + i;
+                    const qty = Math.max(1, Number(it.quantity) || 1);
+                    const price = Number(it.price) || 0;
+                    const sub = Math.round(price * qty * 100) / 100;
+                    const isDone = !!it.picked;
+
+                    totalSum += sub;
+                    totalCount++;
+                    if (isDone) {
+                        pickedSum += sub;
+                        pickedCount++;
+                    }
+
+                    return `<div class="row${isDone ? ' done' : ''}" data-id="${rowId}" data-sub="${sub.toFixed(2)}">`
+                        + `<div class="box">${isDone ? '✓' : ''}</div>`
+                        + `<div class="info"><div class="name">${qty}x ${escapeHtmlText(it.name)}</div>`
+                        + `<div class="meta">${formatEuro(price)} / ud.</div></div>`
+                        + `<div class="total">${formatEuro(sub)}</div>`
+                        + `</div>`;
+                }).join('');
+
+                cardsHtml += `<div class="card"><div class="cat">${escapeHtmlText(cat.name)}</div>${rowsHtml}</div>`;
+            });
 
             return `<!DOCTYPE html>
 <html lang="es">
@@ -1960,7 +1985,7 @@
 body{margin:0;background:#f1f5f9;color:#0f172a;padding-bottom:84px}
 header{position:sticky;top:0;z-index:10;background:#059669;color:#fff;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 header h1{margin:0;font-size:18px;font-weight:800}
-header p{margin:3px 0 0;font-size:12px;opacity:.9}
+header p{margin:3px 0 0;font-size:12px;opacity:.92}
 .summary{display:flex;gap:8px;margin-top:10px}
 .pill{flex:1;background:rgba(0,0,0,.22);border-radius:12px;padding:8px 10px}
 .pill span{display:block;font-size:10px;text-transform:uppercase;opacity:.85;font-weight:700}
@@ -1979,7 +2004,7 @@ main{max-width:600px;margin:0 auto;padding:12px}
 .meta{font-size:12px;color:#64748b;margin-top:2px}
 .total{font-size:14px;font-weight:800;color:#0f172a;white-space:nowrap}
 .row.done .total{color:#059669}
-.bar{position:fixed;bottom:0;inset-x:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px;display:flex;gap:8px;justify-content:center}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px;display:flex;gap:8px;justify-content:center}
 button{border:none;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:800;cursor:pointer}
 .btn-reset{background:#fee2e2;color:#b91c1c}
 .btn-all{background:#e0f2fe;color:#0369a1}
@@ -1990,46 +2015,91 @@ button{border:none;border-radius:12px;padding:11px 14px;font-size:13px;font-weig
   <h1>🛒 Lista de la Compra</h1>
   <p>Enviada el ${dateStr} · ${timeStr} — Toca cada producto al echarlo al carro</p>
   <div class="summary">
-    <div class="pill"><span>En el carro</span><strong id="s-picked">0,00 € (0/0)</strong></div>
-    <div class="pill"><span>Total lista</span><strong id="s-total">0,00 €</strong></div>
+    <div class="pill"><span>En el carro</span><strong id="s-picked">${formatEuro(pickedSum)} (${pickedCount}/${totalCount})</strong></div>
+    <div class="pill"><span>Total lista</span><strong id="s-total">${formatEuro(totalSum)}</strong></div>
   </div>
 </header>
-<main id="app"></main>
+<main id="app">${cardsHtml}</main>
 <div class="bar">
-  <button class="btn-reset" onclick="setAll(false)">Desmarcar todo</button>
-  <button class="btn-all" onclick="setAll(true)">Marcar todo</button>
+  <button type="button" class="btn-reset" id="btn-uncheck">Desmarcar todo</button>
+  <button type="button" class="btn-all" id="btn-check">Marcar todo</button>
 </div>
 <script>
-const KEY=${JSON.stringify(listId)};
-const GROUPS=${safeData};
-let checked={};
-try{checked=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
-GROUPS.forEach(g=>g.items.forEach(it=>{if(checked[it.id]===undefined&&it.picked)checked[it.id]=true}));
-function eur(n){return n.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €'}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(checked))}catch(e){}}
-function toggle(id){checked[id]=!checked[id];if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}save();render()}
-function setAll(v){GROUPS.forEach(g=>g.items.forEach(it=>{checked[it.id]=v}));save();render()}
-function render(){
-  let total=0,pickedSum=0,count=0,pickedCount=0;
-  const app=document.getElementById('app');
-  app.innerHTML=GROUPS.map(g=>{
-    const rows=g.items.map(it=>{
-      const sub=it.price*it.qty;
-      const isDone=!!checked[it.id];
-      total+=sub;count++;
-      if(isDone){pickedSum+=sub;pickedCount++}
-      return '<div class="row'+(isDone?' done':'')+'" onclick="toggle(\''+it.id+'\')">'
-        +'<div class="box">'+(isDone?'✓':'')+'</div>'
-        +'<div class="info"><div class="name">'+it.qty+'x '+it.name+'</div>'
-        +'<div class="meta">'+eur(it.price)+' / ud.</div></div>'
-        +'<div class="total">'+eur(sub)+'</div></div>';
-    }).join('');
-    return '<div class="card"><div class="cat">'+g.catName+'</div>'+rows+'</div>';
-  }).join('');
-  document.getElementById('s-picked').textContent=eur(pickedSum)+' ('+pickedCount+'/'+count+')';
-  document.getElementById('s-total').textContent=eur(total);
-}
-render();
+(function(){
+  var KEY = ${JSON.stringify(listId)};
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+
+  function eur(n) {
+    return n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  }
+
+  function persist() {
+    var map = {};
+    var rows = document.querySelectorAll('.row');
+    for (var i = 0; i < rows.length; i++) {
+      map[rows[i].getAttribute('data-id')] = rows[i].classList.contains('done');
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(map)); } catch (e) {}
+  }
+
+  function recalc() {
+    var rows = document.querySelectorAll('.row');
+    var total = 0, picked = 0, pCount = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var val = parseFloat(rows[i].getAttribute('data-sub')) || 0;
+      total += val;
+      if (rows[i].classList.contains('done')) {
+        picked += val;
+        pCount++;
+      }
+    }
+    document.getElementById('s-picked').textContent = eur(picked) + ' (' + pCount + '/' + rows.length + ')';
+    document.getElementById('s-total').textContent = eur(total);
+  }
+
+  function setRowDone(row, done) {
+    if (done) {
+      row.classList.add('done');
+      row.querySelector('.box').textContent = '✓';
+    } else {
+      row.classList.remove('done');
+      row.querySelector('.box').textContent = '';
+    }
+  }
+
+  var initialRows = document.querySelectorAll('.row');
+  for (var i = 0; i < initialRows.length; i++) {
+    var id = initialRows[i].getAttribute('data-id');
+    if (typeof saved[id] === 'boolean') {
+      setRowDone(initialRows[i], saved[id]);
+    }
+  }
+  recalc();
+
+  document.getElementById('app').addEventListener('click', function(ev) {
+    var row = ev.target.closest ? ev.target.closest('.row') : null;
+    if (!row) return;
+    setRowDone(row, !row.classList.contains('done'));
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+    persist();
+    recalc();
+  });
+
+  document.getElementById('btn-uncheck').addEventListener('click', function() {
+    var rows = document.querySelectorAll('.row');
+    for (var i = 0; i < rows.length; i++) setRowDone(rows[i], false);
+    persist();
+    recalc();
+  });
+
+  document.getElementById('btn-check').addEventListener('click', function() {
+    var rows = document.querySelectorAll('.row');
+    for (var i = 0; i < rows.length; i++) setRowDone(rows[i], true);
+    persist();
+    recalc();
+  });
+})();
 <\/script>
 </body>
 </html>`;
