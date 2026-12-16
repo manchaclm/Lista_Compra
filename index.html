@@ -86,6 +86,185 @@
         }
     </style>
 </head>
+<!-- Botón de estado / prueba / licencia (colócalo en tu barra superior) -->
+<button id="btn-licencia" type="button" onclick="abrirModalLicencia()" style="padding:6px 10px; border-radius:8px; border:1px solid #ccc; font-weight:bold;">
+  ⏳ Prueba (3 días)
+</button>
+
+<!-- Modal para ver el estado de la prueba o activar licencia -->
+<div id="modal-licencia" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; color:#222; border-radius:12px; max-width:370px; width:100%; padding:20px; box-shadow:0 10px 25px rgba(0,0,0,0.25);">
+    <h3 style="margin-top:0;">Licencia y Periodo de Prueba</h3>
+    <p id="info-prueba-modal" style="font-size:13px; background:#f4f6f8; padding:8px 10px; border-radius:8px; color:#333;"></p>
+    <p style="font-size:14px; color:#555; line-height:1.45;">
+      Tras los <strong>3 días de prueba</strong>, sin licencia la app pasa a <strong>Modo Básico</strong> (solo productos incluidos, sin envío por <strong>WhatsApp</strong>, sin lista <strong>HTML</strong> y sin <strong>añadir productos nuevos</strong>).
+    </p>
+    <input id="input-clave" type="text" placeholder="Ej: LC-CLIENTE01-XXXX" style="width:100%; box-sizing:border-box; padding:10px; margin:10px 0; border:1px solid #ccc; border-radius:8px; text-transform:uppercase;">
+    <p id="msg-licencia" style="font-size:13px; color:#c0392b; min-height:18px; margin:4px 0;"></p>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" onclick="cerrarModalLicencia()" style="padding:8px 12px; border-radius:8px; border:1px solid #ccc; background:#f5f5f5;">Cerrar</button>
+      <button type="button" onclick="activarLicencia()" style="padding:8px 14px; border-radius:8px; border:none; background:#1b8a5a; color:#fff; font-weight:bold;">Activar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const CLAVE_SECRETA = "LISTA_COMPRA_CLM_2026"; // Cambia esto por tu palabra secreta
+  const DIAS_PRUEBA = 3;
+  const MS_PRUEBA = DIAS_PRUEBA * 24 * 60 * 60 * 1000;
+
+  const KEY_LICENCIA = "licencia_lista_compra_pro";
+  const KEY_INICIO_PRUEBA = "inicio_prueba_lista_compra";
+
+  function calcularFirma(prefijo) {
+    let hash = 0;
+    const base = prefijo + "::" + CLAVE_SECRETA;
+    for (let i = 0; i < base.length; i++) {
+      hash = ((hash << 5) - hash) + base.charCodeAt(i);
+      hash |= 0;
+    }
+    return Math.abs(hash).toString(16).toUpperCase().padStart(4, "0").slice(0, 4);
+  }
+
+  function esLicenciaValida(clave) {
+    if (!clave) return false;
+    const limpia = clave.trim().toUpperCase();
+    const partes = limpia.split("-");
+    if (partes.length !== 3 || partes[0] !== "LC" || partes[1].length < 3) return false;
+    return partes[2] === calcularFirma(partes[1]);
+  }
+
+  function tieneLicenciaActiva() {
+    return esLicenciaValida(localStorage.getItem(KEY_LICENCIA));
+  }
+
+  // Registra el inicio de la prueba la primera vez que se abre la app
+  function obtenerInicioPrueba() {
+    let inicio = Number(localStorage.getItem(KEY_INICIO_PRUEBA));
+    if (!inicio || Number.isNaN(inicio)) {
+      inicio = Date.now();
+      localStorage.setItem(KEY_INICIO_PRUEBA, String(inicio));
+    }
+    return inicio;
+  }
+
+  function milisegundosRestantesPrueba() {
+    const inicio = obtenerInicioPrueba();
+    return Math.max(0, (inicio + MS_PRUEBA) - Date.now());
+  }
+
+  function pruebaActiva() {
+    return milisegundosRestantesPrueba() > 0;
+  }
+
+  // Verdadero si tiene licencia activada O si sigue dentro de los 3 días de prueba
+  function tieneAccesoPro() {
+    return tieneLicenciaActiva() || pruebaActiva();
+  }
+
+  function formatearTiempoRestante(ms) {
+    const totalHoras = Math.ceil(ms / (1000 * 60 * 60));
+    if (totalHoras >= 24) {
+      const dias = Math.floor(totalHoras / 24);
+      const horas = totalHoras % 24;
+      return horas > 0 ? `${dias}d ${horas}h` : `${dias}d`;
+    }
+    return `${Math.max(1, totalHoras)}h`;
+  }
+
+  function requiereLicenciaPro(motivo) {
+    if (tieneAccesoPro()) return false;
+    abrirModalLicencia(
+      motivo || "Tu prueba de 3 días ha finalizado. Introduce una licencia para usar WhatsApp, HTML o añadir productos."
+    );
+    return true;
+  }
+
+  function aplicarEstadoLicencia() {
+    obtenerInicioPrueba();
+    const licenciaOk = tieneLicenciaActiva();
+    const enPrueba = !licenciaOk && pruebaActiva();
+    const accesoOk = licenciaOk || enPrueba;
+
+    const btnLic = document.getElementById("btn-licencia");
+    const infoModal = document.getElementById("info-prueba-modal");
+
+    if (btnLic) {
+      if (licenciaOk) {
+        btnLic.textContent = "✅ Licencia Activa";
+        btnLic.style.background = "#e8f8f0";
+      } else if (enPrueba) {
+        const rest = formatearTiempoRestante(milisegundosRestantesPrueba());
+        btnLic.textContent = `⏳ Prueba (${rest})`;
+        btnLic.style.background = "#e8f2ff";
+      } else {
+        btnLic.textContent = "🔒 Prueba caducada";
+        btnLic.style.background = "#fdecea";
+      }
+    }
+
+    if (infoModal) {
+      if (licenciaOk) {
+        infoModal.textContent = "Estado: Licencia permanente activada.";
+      } else if (enPrueba) {
+        infoModal.textContent = `Estado: Periodo de prueba activo (${formatearTiempoRestante(milisegundosRestantesPrueba())} restantes).`;
+      } else {
+        infoModal.textContent = "Estado: Periodo de prueba de 3 días finalizado (Modo Básico activo).";
+      }
+    }
+
+    document.querySelectorAll(".solo-pro").forEach(el => {
+      el.style.opacity = accesoOk ? "1" : "0.45";
+      el.style.cursor = accesoOk ? "pointer" : "not-allowed";
+      el.title = accesoOk ? "" : "Prueba finalizada: requiere licencia";
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    const objetivo = e.target.closest(".solo-pro");
+    if (objetivo && !tieneAccesoPro()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      abrirModalLicencia(
+        "Los 3 días de prueba han terminado. Activa tu licencia para enviar por WhatsApp, exportar HTML o añadir productos nuevos."
+      );
+    }
+  }, true);
+
+  document.addEventListener("submit", function (e) {
+    if (e.target.matches(".solo-pro-form") && !tieneAccesoPro()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      abrirModalLicencia(
+        "Los 3 días de prueba han terminado. Introduce tu licencia para añadir productos nuevos."
+      );
+    }
+  }, true);
+
+  function abrirModalLicencia(aviso) {
+    aplicarEstadoLicencia();
+    document.getElementById("msg-licencia").textContent = aviso || "";
+    document.getElementById("modal-licencia").style.display = "flex";
+  }
+
+  function cerrarModalLicencia() {
+    document.getElementById("modal-licencia").style.display = "none";
+  }
+
+  function activarLicencia() {
+    const entrada = document.getElementById("input-clave").value.trim().toUpperCase();
+    if (esLicenciaValida(entrada)) {
+      localStorage.setItem(KEY_LICENCIA, entrada);
+      cerrarModalLicencia();
+      aplicarEstadoLicencia();
+      alert("Licencia activada correctamente.");
+    } else {
+      document.getElementById("msg-licencia").textContent = "Licencia no válida. Revisa el código.";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", aplicarEstadoLicencia);
+</script>
 <body class="bg-slate-100/90 text-slate-900 antialiased min-h-screen flex flex-col">
 
     <!-- CABECERA SUPERIOR COMPACTA (ESTILO APP NATIVA) -->
